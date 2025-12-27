@@ -14,17 +14,40 @@ const storage = multer.diskStorage({
 const upload = multer({
   storage: storage,
   limits: {
-    fileSize: 1024 * 1024 * 10,
+    fileSize: 1024 * 1024 * 10, 
   },
   fileFilter: (req, file, cb) => {
-    const filetypes = /jpeg|jpg|png|pdf|doc|docx/;
-    const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = filetypes.test(file.mimetype);
+    console.log("📁 Upload filter - Filename:", file.originalname);
+    console.log("📁 Upload filter - Mimetype:", file.mimetype);
+
+    const allowedExtensions = /jpeg|jpg|png|gif|webp|pdf|doc|docx/;
+
+    const allowedMimeTypes = [
+      'image/jpeg',
+      'image/jpg',
+      'image/png',
+      'image/gif',
+      'image/webp',
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    ];
+
+    const extname = allowedExtensions.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedMimeTypes.includes(file.mimetype);
+
+    console.log("📁 Extension valid:", extname);
+    console.log("📁 Mimetype valid:", mimetype);
 
     if (mimetype && extname) {
+      console.log("✅ File accepted:", file.originalname);
+      return cb(null, true);
+    } else if (extname) {
+      console.log("⚠️ File accepted (ext only):", file.originalname);
       return cb(null, true);
     } else {
-      cb(new Error("Error: Tipe file tidak didukung!"));
+      console.log("❌ File rejected:", file.originalname);
+      cb(new Error("Tipe file tidak didukung! Gunakan: JPG, PNG, GIF, PDF, DOC"));
     }
   },
 });
